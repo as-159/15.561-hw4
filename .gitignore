@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# raw uncompressed data (compressed copies live in data/)
+/train_v2.csv
+/transactions_v2.csv
+data/*.csv
+# course materials (not ours to redistribute)
+*.pdf
+scores.csv
