@@ -212,46 +212,58 @@ So the shared labels and this transaction file do not line up perfectly, and som
 """
 
 
-PAGES = [  # (file name, short nav label, one-line teaser for the home page)
-    ("problem.html", "The problem", "Who should get a retention offer before their subscription runs out?"),
-    ("why-ml.html", "Why AI/ML", "What a hand-written rule can do, and why learning from data could do better."),
-    ("data.html", "Data", "Where the data comes from, and the time cutoff that keeps the evaluation honest."),
-    ("models.html", "Inputs, outputs &amp; models", "What goes in and comes out, and why gradient boosting over the alternatives."),
-    ("evaluation.html", "How we evaluated", "Held-out test set, and why accuracy is the wrong measure here."),
-    ("results.html", "Results", "Model vs rule on unseen users, calibration, campaign value, key signals."),
-    ("failures.html", "Where it fails", "Segments where ranking is weaker, and the churners it misses."),
-    ("leakage.html", "Data leakage", "How using March data produces a fake 0.999 AUC."),
-    ("error-handling.html", "Error handling", "How the code deals with bad or unexpected input."),
-    ("limitations.html", "Limitations", "What these results do and do not show."),
+SECTIONS = [  # (anchor id, short label) for the 10 numbered sections, in order
+    ("problem", "The problem"), ("why-ml", "Why AI/ML"), ("data", "Data"),
+    ("models", "Inputs, outputs &amp; models"), ("evaluation", "How we evaluated"),
+    ("results", "Results"), ("failures", "Where it fails"), ("leakage", "Data leakage"),
+    ("error-handling", "Error handling"), ("limitations", "Limitations"),
 ]
+GROUPS = [  # (file name, page title, teaser for the home page, section indices)
+    ("problem.html", "Problem &amp; why AI/ML",
+     "The retention decision, and why a learned model could beat a hand-written rule.", [0, 1]),
+    ("approach.html", "Data, models &amp; evaluation",
+     "Where the data comes from, the leakage-safe cutoff, the models compared, and how they were tested.", [2, 3, 4]),
+    ("results.html", "Results &amp; limitations",
+     "Performance on unseen users, where it fails, the leakage trap, error handling, and limitations.", [5, 6, 7, 8, 9]),
+]
+# Which page each section lives on, for cross-links such as "results.html#leakage".
+SECTION_PAGE = {SECTIONS[i][0]: f for f, _, _, idx in GROUPS for i in idx}
+# Old one-page-per-section file names, rewritten to their new location.
+OLD_LINKS = {f'href="{a}.html"': f'href="{SECTION_PAGE[a]}#{a}"' for a, _ in SECTIONS}
 
 EXTRA_CSS = """
-.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1160px;margin:0 auto;padding:0 16px}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:0 16px}
 header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
-header.top .in{max-width:1160px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+header.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
 header.top a.brand{font-weight:700;color:var(--fg);text-decoration:none}
 header.top a.repo{margin-left:auto;font-size:.9rem}
-nav.side{position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.92rem;min-width:0}
+nav.side{position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.92rem;min-width:0;max-height:calc(100vh - 64px);overflow-y:auto}
 nav.side ol{list-style:none;margin:0;padding:0}
-nav.side li a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
-nav.side li a:hover{background:var(--card);color:var(--fg)}
-nav.side li a.on{background:var(--card);color:var(--fg);font-weight:600}
+nav.side a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
+nav.side a:hover{background:var(--card);color:var(--fg)}
+nav.side a.on{background:var(--card);color:var(--fg);font-weight:600}
 nav.side .n{color:var(--muted);min-width:1.4em;font-variant-numeric:tabular-nums}
+nav.side ol.sub{margin:2px 0 10px 18px;border-left:1px solid var(--line);padding-left:6px;font-size:.86rem}
+nav.side ol.sub a{padding:3px 8px}
 main{max-width:820px;margin:0;padding:32px 0 64px}
-main h2:first-child{border-top:none;margin-top:0;padding-top:0}
+main h2{scroll-margin-top:72px}
 .eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.toc{background:var(--card);border-radius:8px;padding:12px 16px;margin:20px 0 8px;font-size:.92rem}
+.toc b{display:block;margin-bottom:4px} .toc ol{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px}
+.toc .n{color:var(--muted);margin-right:4px}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
 .pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;max-width:48%}
 .pager a small{display:block;color:var(--muted)} .pager .next{margin-left:auto;text-align:right}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0 32px}
-.cards a{display:block;background:var(--card);border-radius:8px;padding:14px 16px;text-decoration:none;color:var(--fg);border:1px solid transparent}
-.cards a:hover{border-color:var(--accent)} .cards b{display:block;margin-bottom:4px} .cards span{color:var(--muted);font-size:.88rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0 32px}
+.cards a{display:block;background:var(--card);border-radius:8px;padding:16px;text-decoration:none;color:var(--fg);border:1px solid transparent}
+.cards a:hover{border-color:var(--accent)} .cards b{display:block;margin-bottom:6px;font-size:1.05rem}
+.cards p{color:var(--muted);font-size:.88rem;margin:0 0 8px} .cards ul{margin:0;padding-left:18px;font-size:.88rem}
 .cards .n{color:var(--accent);font-weight:700;margin-right:6px}
 ul.glance li{margin:6px 0}
 @media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}
- nav.side{position:static;padding:12px 0 0;border-bottom:1px solid var(--line)}
- nav.side ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:10px}
- nav.side li a{white-space:nowrap}}
+ nav.side{position:static;padding:12px 0 0;border-bottom:1px solid var(--line);max-height:none}
+ nav.side > ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:10px}
+ nav.side ol.sub{display:none} nav.side a{white-space:nowrap}}
 """
 
 
@@ -263,34 +275,40 @@ def split_sections(html):
     """
     css = re.search(r"<style>(.*?)</style>", html, re.S).group(1)
     body = re.search(r"<main>(.*?)</main>", html, re.S).group(1)
+    for old, new in OLD_LINKS.items():
+        body = body.replace(old, new)
     parts = re.split(r"(?=<h2>)", body)
     intro, sections = parts[0], parts[1:]
     reproduce = sections.pop() if sections[-1].startswith("<h2>Reproduce") else ""
-    if len(sections) != len(PAGES):
-        raise ValueError(f"expected {len(PAGES)} numbered sections, found {len(sections)}")
+    if len(sections) != len(SECTIONS):
+        raise ValueError(f"expected {len(SECTIONS)} numbered sections, found {len(sections)}")
+    sections = [s.replace("<h2>", f'<h2 id="{SECTIONS[i][0]}">', 1) for i, s in enumerate(sections)]
     return css, intro, sections, reproduce
 
 
-def page(css, title, nav_active, content, M):
+def page(css, title, active, content, M):
     """Wrap content in the shared site layout (top bar, side navigation).
 
     :param css: base stylesheet text
     :param title: browser-tab title
-    :param nav_active: file name of the current page, or "" for home
+    :param active: file name of the current page ("index.html" for home)
     :param content: inner HTML of <main>
     :param M: metrics dict (for the seed in the footer)
     :return: complete HTML document
     """
-    items = "".join(
-        f'<li><a href="{f}"{" class=on" if f == nav_active else ""}><span class=n>{i}</span>{label}</a></li>'
-        for i, (f, label, _) in enumerate(PAGES, 1))
-    home_on = " class=on" if nav_active == "" else ""
+    items = ""
+    for g, (f, label, _, idx) in enumerate(GROUPS, 1):
+        sub = "".join(f'<li><a href="{f}#{SECTIONS[i][0]}"><span class=n>{i + 1}</span>{SECTIONS[i][1]}</a></li>'
+                      for i in idx)
+        on = " class=on" if f == active else ""
+        items += f'<li><a href="{f}"{on}><span class=n>{g}</span>{label}</a><ol class=sub>{sub}</ol></li>'
+    home_on = " class=on" if active == "index.html" else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{css}{EXTRA_CSS}</style></head><body>
 <header class=top><div class=in><a class=brand href="index.html">Predicting Subscriber Churn</a>
 <a class=repo href="https://github.com/as-159/15.561-hw4">Code &amp; data on GitHub</a></div></header>
-<div class=wrap><nav class=side aria-label="Sections"><ol><li><a href="index.html"{home_on}><span class=n>&#8962;</span>Overview</a></li>{items}</ol></nav>
+<div class=wrap><nav class=side aria-label="Site"><ol><li><a href="index.html"{home_on}><span class=n>&#8962;</span>Overview</a></li>{items}</ol></nav>
 <main>{content}
 <p class=sub style="margin-top:40px;font-size:.85rem">All numbers come from <code>results/metrics.json</code> (seed {M['seed']}), generated by <code>scripts/run_pipeline.py</code>.</p>
 </main></div></body></html>
@@ -298,7 +316,7 @@ def page(css, title, nav_active, content, M):
 
 
 def build_site(M):
-    """Render the home page and one page per numbered section.
+    """Render the home page and one page per group of sections.
 
     :param M: metrics dict loaded from results/metrics.json
     :return: dict file name -> HTML
@@ -306,36 +324,50 @@ def build_site(M):
     css, intro, sections, reproduce = split_sections(build(M))
     T, D, B, L = M["test"], M["data_profile"], M["bootstrap"], M["leakage_demo"]["test"]
     out = {}
-    for i, ((fname, label, _), sec) in enumerate(zip(PAGES, sections)):
-        sec = re.sub(r"<h2>\d+\.\s*", "<h2>", sec, count=1)
-        prev_ = ("index.html", "Overview") if i == 0 else (PAGES[i - 1][0], PAGES[i - 1][1])
-        nxt = PAGES[i + 1] if i + 1 < len(PAGES) else None
+    for g, (fname, label, teaser, idx) in enumerate(GROUPS):
+        toc = "".join(f'<li><a href="#{SECTIONS[i][0]}"><span class=n>{i + 1}.</span>{SECTIONS[i][1]}</a></li>' for i in idx)
+        prev_ = ("index.html", "Overview") if g == 0 else GROUPS[g - 1][:2]
+        nxt = GROUPS[g + 1] if g + 1 < len(GROUPS) else None
         pager = (f'<div class=pager><a href="{prev_[0]}"><small>&larr; Previous</small>{prev_[1]}</a>'
                  + (f'<a class=next href="{nxt[0]}"><small>Next &rarr;</small>{nxt[1]}</a>' if nxt else "")
                  + "</div>")
-        content = f"<p class=eyebrow>Section {i + 1} of {len(PAGES)}</p>{sec}{pager}"
-        out[fname] = page(css, f"{re.sub('&amp;', '&', label)} · Churn", fname, content, M)
+        content = (f"<p class=eyebrow>Part {g + 1} of {len(GROUPS)} &middot; sections {idx[0] + 1}&ndash;{idx[-1] + 1}</p>"
+                   f"<h1>{label}</h1><p class=sub>{teaser}</p>"
+                   f"<nav class=toc aria-label='On this page'><b>On this page</b><ol>{toc}</ol></nav>"
+                   + "".join(sections[i] for i in idx) + pager)
+        out[fname] = page(css, f"{label.replace('&amp;', '&')} · Churn", fname, content, M)
 
-    cards = "".join(f'<a href="{f}"><b><span class=n>{i}</span>{label}</b><span>{teaser}</span></a>'
-                    for i, (f, label, teaser) in enumerate(PAGES, 1))
+    cards = ""
+    for g, (f, label, teaser, idx) in enumerate(GROUPS, 1):
+        lis = "".join(f'<li>{i + 1}. {SECTIONS[i][1]}</li>' for i in idx)
+        cards += f'<a href="{f}"><b><span class=n>{g}</span>{label}</b><p>{teaser}</p><ul>{lis}</ul></a>'
+
+    def link(anchor, text):
+        return f'<a href="{SECTION_PAGE[anchor]}#{anchor}">{text}</a>'
+
     glance = f"""<h2>At a glance</h2><ul class=glance>
 <li><b>Question:</b> which KKBox subscribers whose plan expires in March 2017 will not renew within 30 days, so the retention team knows whom to target?</li>
-<li><b>Data:</b> {D['model_population']:,} labelled subscribers, with features built only from payments up to <b>Feb 28, 2017</b>. That's the day before the month the labels are based on (<a href="data.html">why</a>).</li>
-<li><b>Approach:</b> gradient-boosted trees, compared with logistic regression and a hand-written CRM rule (<a href="models.html">details</a>).</li>
+<li><b>Data:</b> {D['model_population']:,} labelled subscribers, with features built only from payments up to <b>Feb 28, 2017</b>. That's the day before the month the labels are based on ({link('data', 'why')}).</li>
+<li><b>Approach:</b> gradient-boosted trees, compared with logistic regression and a hand-written CRM rule ({link('models', 'details')}).</li>
 <li><b>Result:</b> on held-out users, ROC AUC <b>{f3(T['gbm']['roc_auc'])}</b> vs <b>{f3(T['rule']['roc_auc'])}</b> for the rule
-(gain {f3(B['roc_auc']['diff_gbm_minus_rule']['mean'])}, 95% CI {f3(B['roc_auc']['diff_gbm_minus_rule']['lo'])} to {f3(B['roc_auc']['diff_gbm_minus_rule']['hi'])}) (<a href="results.html">results</a>).</li>
-<li><b>Main caveat:</b> using March data would inflate AUC to {f3(L['roc_auc'])}. That result is leakage, not skill (<a href="leakage.html">see how</a>). The model predicts <i>who</i> is likely to leave, not whether an offer would <i>change</i> their mind (<a href="limitations.html">limitations</a>).</li>
+(gain {f3(B['roc_auc']['diff_gbm_minus_rule']['mean'])}, 95% CI {f3(B['roc_auc']['diff_gbm_minus_rule']['lo'])} to {f3(B['roc_auc']['diff_gbm_minus_rule']['hi'])}) ({link('results', 'results')}).</li>
+<li><b>Main caveat:</b> using March data would inflate AUC to {f3(L['roc_auc'])}. That result is leakage, not skill ({link('leakage', 'see how')}). The model predicts <i>who</i> is likely to leave, not whether an offer would <i>change</i> their mind ({link('limitations', 'limitations')}).</li>
 </ul>"""
     reproduce = reproduce.replace("on this page", "on this site")
-    home = f"{intro}{glance}<h2>Sections</h2><div class=cards>{cards}</div>{reproduce}"
-    out["index.html"] = page(css, "Predicting Subscriber Churn", "", home, M)
+    home = f"{intro}{glance}<h2>Read the full write-up</h2><div class=cards>{cards}</div>{reproduce}"
+    out["index.html"] = page(css, "Predicting Subscriber Churn", "index.html", home, M)
     return out
 
 
 if __name__ == "__main__":
     M = json.loads((ROOT / "results" / "metrics.json").read_text())
     docs = ROOT / "docs"
-    for fname, html in build_site(M).items():
+    pages = build_site(M)
+    for fname, html in pages.items():
         (docs / fname).write_text(html)
+    # Remove pages from older layouts that are no longer generated.
+    for stale in docs.glob("*.html"):
+        if stale.name not in pages:
+            stale.unlink()
     (docs / ".nojekyll").write_text("")
-    print(f"wrote {len(PAGES) + 1} pages to {docs}")
+    print(f"wrote {len(pages)} pages to {docs}")

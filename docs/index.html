@@ -15,36 +15,42 @@ th{color:var(--muted);font-weight:600} .ci{color:var(--muted);font-size:.78rem;w
 .callout{background:var(--card);border-left:4px solid var(--accent);padding:12px 16px;border-radius:4px}
 code{font-size:.88em} a{color:var(--accent)}
 
-.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1160px;margin:0 auto;padding:0 16px}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:0 16px}
 header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
-header.top .in{max-width:1160px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+header.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
 header.top a.brand{font-weight:700;color:var(--fg);text-decoration:none}
 header.top a.repo{margin-left:auto;font-size:.9rem}
-nav.side{position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.92rem;min-width:0}
+nav.side{position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.92rem;min-width:0;max-height:calc(100vh - 64px);overflow-y:auto}
 nav.side ol{list-style:none;margin:0;padding:0}
-nav.side li a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
-nav.side li a:hover{background:var(--card);color:var(--fg)}
-nav.side li a.on{background:var(--card);color:var(--fg);font-weight:600}
+nav.side a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
+nav.side a:hover{background:var(--card);color:var(--fg)}
+nav.side a.on{background:var(--card);color:var(--fg);font-weight:600}
 nav.side .n{color:var(--muted);min-width:1.4em;font-variant-numeric:tabular-nums}
+nav.side ol.sub{margin:2px 0 10px 18px;border-left:1px solid var(--line);padding-left:6px;font-size:.86rem}
+nav.side ol.sub a{padding:3px 8px}
 main{max-width:820px;margin:0;padding:32px 0 64px}
-main h2:first-child{border-top:none;margin-top:0;padding-top:0}
+main h2{scroll-margin-top:72px}
 .eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.toc{background:var(--card);border-radius:8px;padding:12px 16px;margin:20px 0 8px;font-size:.92rem}
+.toc b{display:block;margin-bottom:4px} .toc ol{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px}
+.toc .n{color:var(--muted);margin-right:4px}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
 .pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;max-width:48%}
 .pager a small{display:block;color:var(--muted)} .pager .next{margin-left:auto;text-align:right}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0 32px}
-.cards a{display:block;background:var(--card);border-radius:8px;padding:14px 16px;text-decoration:none;color:var(--fg);border:1px solid transparent}
-.cards a:hover{border-color:var(--accent)} .cards b{display:block;margin-bottom:4px} .cards span{color:var(--muted);font-size:.88rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0 32px}
+.cards a{display:block;background:var(--card);border-radius:8px;padding:16px;text-decoration:none;color:var(--fg);border:1px solid transparent}
+.cards a:hover{border-color:var(--accent)} .cards b{display:block;margin-bottom:6px;font-size:1.05rem}
+.cards p{color:var(--muted);font-size:.88rem;margin:0 0 8px} .cards ul{margin:0;padding-left:18px;font-size:.88rem}
 .cards .n{color:var(--accent);font-weight:700;margin-right:6px}
 ul.glance li{margin:6px 0}
 @media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}
- nav.side{position:static;padding:12px 0 0;border-bottom:1px solid var(--line)}
- nav.side ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:10px}
- nav.side li a{white-space:nowrap}}
+ nav.side{position:static;padding:12px 0 0;border-bottom:1px solid var(--line);max-height:none}
+ nav.side > ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:10px}
+ nav.side ol.sub{display:none} nav.side a{white-space:nowrap}}
 </style></head><body>
 <header class=top><div class=in><a class=brand href="index.html">Predicting Subscriber Churn</a>
 <a class=repo href="https://github.com/as-159/15.561-hw4">Code &amp; data on GitHub</a></div></header>
-<div class=wrap><nav class=side aria-label="Sections"><ol><li><a href="index.html" class=on><span class=n>&#8962;</span>Overview</a></li><li><a href="problem.html"><span class=n>1</span>The problem</a></li><li><a href="why-ml.html"><span class=n>2</span>Why AI/ML</a></li><li><a href="data.html"><span class=n>3</span>Data</a></li><li><a href="models.html"><span class=n>4</span>Inputs, outputs &amp; models</a></li><li><a href="evaluation.html"><span class=n>5</span>How we evaluated</a></li><li><a href="results.html"><span class=n>6</span>Results</a></li><li><a href="failures.html"><span class=n>7</span>Where it fails</a></li><li><a href="leakage.html"><span class=n>8</span>Data leakage</a></li><li><a href="error-handling.html"><span class=n>9</span>Error handling</a></li><li><a href="limitations.html"><span class=n>10</span>Limitations</a></li></ol></nav>
+<div class=wrap><nav class=side aria-label="Site"><ol><li><a href="index.html" class=on><span class=n>&#8962;</span>Overview</a></li><li><a href="problem.html"><span class=n>1</span>Problem &amp; why AI/ML</a><ol class=sub><li><a href="problem.html#problem"><span class=n>1</span>The problem</a></li><li><a href="problem.html#why-ml"><span class=n>2</span>Why AI/ML</a></li></ol></li><li><a href="approach.html"><span class=n>2</span>Data, models &amp; evaluation</a><ol class=sub><li><a href="approach.html#data"><span class=n>3</span>Data</a></li><li><a href="approach.html#models"><span class=n>4</span>Inputs, outputs &amp; models</a></li><li><a href="approach.html#evaluation"><span class=n>5</span>How we evaluated</a></li></ol></li><li><a href="results.html"><span class=n>3</span>Results &amp; limitations</a><ol class=sub><li><a href="results.html#results"><span class=n>6</span>Results</a></li><li><a href="results.html#failures"><span class=n>7</span>Where it fails</a></li><li><a href="results.html#leakage"><span class=n>8</span>Data leakage</a></li><li><a href="results.html#error-handling"><span class=n>9</span>Error handling</a></li><li><a href="results.html#limitations"><span class=n>10</span>Limitations</a></li></ol></li></ol></nav>
 <main>
 <h1>Predicting Subscriber Churn</h1>
 <p class=sub>15.561 HW4 &middot; KKBox music streaming data (WSDM Cup 2018) &middot; all numbers come from <code>results/metrics.json</code> (seed 42)</p>
@@ -58,12 +64,12 @@ ul.glance li{margin:6px 0}
 
 <h2>At a glance</h2><ul class=glance>
 <li><b>Question:</b> which KKBox subscribers whose plan expires in March 2017 will not renew within 30 days, so the retention team knows whom to target?</li>
-<li><b>Data:</b> 92,686 labelled subscribers, with features built only from payments up to <b>Feb 28, 2017</b>. That's the day before the month the labels are based on (<a href="data.html">why</a>).</li>
-<li><b>Approach:</b> gradient-boosted trees, compared with logistic regression and a hand-written CRM rule (<a href="models.html">details</a>).</li>
+<li><b>Data:</b> 92,686 labelled subscribers, with features built only from payments up to <b>Feb 28, 2017</b>. That's the day before the month the labels are based on (<a href="approach.html#data">why</a>).</li>
+<li><b>Approach:</b> gradient-boosted trees, compared with logistic regression and a hand-written CRM rule (<a href="approach.html#models">details</a>).</li>
 <li><b>Result:</b> on held-out users, ROC AUC <b>0.940</b> vs <b>0.674</b> for the rule
-(gain 0.267, 95% CI 0.257 to 0.277) (<a href="results.html">results</a>).</li>
-<li><b>Main caveat:</b> using March data would inflate AUC to 0.999. That result is leakage, not skill (<a href="leakage.html">see how</a>). The model predicts <i>who</i> is likely to leave, not whether an offer would <i>change</i> their mind (<a href="limitations.html">limitations</a>).</li>
-</ul><h2>Sections</h2><div class=cards><a href="problem.html"><b><span class=n>1</span>The problem</b><span>Who should get a retention offer before their subscription runs out?</span></a><a href="why-ml.html"><b><span class=n>2</span>Why AI/ML</b><span>What a hand-written rule can do, and why learning from data could do better.</span></a><a href="data.html"><b><span class=n>3</span>Data</b><span>Where the data comes from, and the time cutoff that keeps the evaluation honest.</span></a><a href="models.html"><b><span class=n>4</span>Inputs, outputs &amp; models</b><span>What goes in and comes out, and why gradient boosting over the alternatives.</span></a><a href="evaluation.html"><b><span class=n>5</span>How we evaluated</b><span>Held-out test set, and why accuracy is the wrong measure here.</span></a><a href="results.html"><b><span class=n>6</span>Results</b><span>Model vs rule on unseen users, calibration, campaign value, key signals.</span></a><a href="failures.html"><b><span class=n>7</span>Where it fails</b><span>Segments where ranking is weaker, and the churners it misses.</span></a><a href="leakage.html"><b><span class=n>8</span>Data leakage</b><span>How using March data produces a fake 0.999 AUC.</span></a><a href="error-handling.html"><b><span class=n>9</span>Error handling</b><span>How the code deals with bad or unexpected input.</span></a><a href="limitations.html"><b><span class=n>10</span>Limitations</b><span>What these results do and do not show.</span></a></div><h2>Reproduce</h2>
+(gain 0.267, 95% CI 0.257 to 0.277) (<a href="results.html#results">results</a>).</li>
+<li><b>Main caveat:</b> using March data would inflate AUC to 0.999. That result is leakage, not skill (<a href="results.html#leakage">see how</a>). The model predicts <i>who</i> is likely to leave, not whether an offer would <i>change</i> their mind (<a href="results.html#limitations">limitations</a>).</li>
+</ul><h2>Read the full write-up</h2><div class=cards><a href="problem.html"><b><span class=n>1</span>Problem &amp; why AI/ML</b><p>The retention decision, and why a learned model could beat a hand-written rule.</p><ul><li>1. The problem</li><li>2. Why AI/ML</li></ul></a><a href="approach.html"><b><span class=n>2</span>Data, models &amp; evaluation</b><p>Where the data comes from, the leakage-safe cutoff, the models compared, and how they were tested.</p><ul><li>3. Data</li><li>4. Inputs, outputs &amp; models</li><li>5. How we evaluated</li></ul></a><a href="results.html"><b><span class=n>3</span>Results &amp; limitations</b><p>Performance on unseen users, where it fails, the leakage trap, error handling, and limitations.</p><ul><li>6. Results</li><li>7. Where it fails</li><li>8. Data leakage</li><li>9. Error handling</li><li>10. Limitations</li></ul></a></div><h2>Reproduce</h2>
 <p>Code, data and step-by-step instructions are in the <a href="https://github.com/as-159/15.561-hw4">GitHub repository</a> (see README). One command, <code>python scripts/run_pipeline.py</code>, reproduces every number and figure on this site in about 90 seconds.</p>
 
 <p class=sub style="margin-top:40px;font-size:.85rem">All numbers come from <code>results/metrics.json</code> (seed 42), generated by <code>scripts/run_pipeline.py</code>.</p>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data, models & evaluation · Churn</title><style>
+:root{--bg:#fcfcfb;--fg:#0b0b0b;--muted:#52514e;--line:#e6e5e0;--accent:#2a78d6;--card:#f4f3f0}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1a19;--fg:#f0efec;--muted:#c3c2b7;--line:#3a3a38;--accent:#3987e5;--card:#242423}
+ img{background:#fcfcfb;border-radius:6px}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 8px} h2{margin-top:48px;border-top:1px solid var(--line);padding-top:24px}
+.sub{color:var(--muted);margin-top:0} img{max-width:100%;height:auto;display:block;margin:16px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:24px 0}
+.kpi{background:var(--card);border-radius:8px;padding:14px 16px} .kpi b{display:block;font-size:1.6rem} .kpi span{color:var(--muted);font-size:.85rem}
+.tbl{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:.9rem} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600} .ci{color:var(--muted);font-size:.78rem;white-space:nowrap} .muted td{color:var(--muted)}
+.callout{background:var(--card);border-left:4px solid var(--accent);padding:12px 16px;border-radius:4px}
+code{font-size:.88em} a{color:var(--accent)}
+
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+header.top a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+header.top a.repo{margin-left:auto;font-size:.9rem}
+nav.side{position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.92rem;min-width:0;max-height:calc(100vh - 64px);overflow-y:auto}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
+nav.side a:hover{background:var(--card);color:var(--fg)}
+nav.side a.on{background:var(--card);color:var(--fg);font-weight:600}
+nav.side .n{color:var(--muted);min-width:1.4em;font-variant-numeric:tabular-nums}
+nav.side ol.sub{margin:2px 0 10px 18px;border-left:1px solid var(--line);padding-left:6px;font-size:.86rem}
+nav.side ol.sub a{padding:3px 8px}
+main{max-width:820px;margin:0;padding:32px 0 64px}
+main h2{scroll-margin-top:72px}
+.eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.toc{background:var(--card);border-radius:8px;padding:12px 16px;margin:20px 0 8px;font-size:.92rem}
+.toc b{display:block;margin-bottom:4px} .toc ol{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px}
+.toc .n{color:var(--muted);margin-right:4px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
+.pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;max-width:48%}
+.pager a small{display:block;color:var(--muted)} .pager .next{margin-left:auto;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0 32px}
+.cards a{display:block;background:var(--card);border-radius:8px;padding:16px;text-decoration:none;color:var(--fg);border:1px solid transparent}
+.cards a:hover{border-color:var(--accent)} .cards b{display:block;margin-bottom:6px;font-size:1.05rem}
+.cards p{color:var(--muted);font-size:.88rem;margin:0 0 8px} .cards ul{margin:0;padding-left:18px;font-size:.88rem}
+.cards .n{color:var(--accent);font-weight:700;margin-right:6px}
+ul.glance li{margin:6px 0}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}
+ nav.side{position:static;padding:12px 0 0;border-bottom:1px solid var(--line);max-height:none}
+ nav.side > ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:10px}
+ nav.side ol.sub{display:none} nav.side a{white-space:nowrap}}
+</style></head><body>
+<header class=top><div class=in><a class=brand href="index.html">Predicting Subscriber Churn</a>
+<a class=repo href="https://github.com/as-159/15.561-hw4">Code &amp; data on GitHub</a></div></header>
+<div class=wrap><nav class=side aria-label="Site"><ol><li><a href="index.html"><span class=n>&#8962;</span>Overview</a></li><li><a href="problem.html"><span class=n>1</span>Problem &amp; why AI/ML</a><ol class=sub><li><a href="problem.html#problem"><span class=n>1</span>The problem</a></li><li><a href="problem.html#why-ml"><span class=n>2</span>Why AI/ML</a></li></ol></li><li><a href="approach.html" class=on><span class=n>2</span>Data, models &amp; evaluation</a><ol class=sub><li><a href="approach.html#data"><span class=n>3</span>Data</a></li><li><a href="approach.html#models"><span class=n>4</span>Inputs, outputs &amp; models</a></li><li><a href="approach.html#evaluation"><span class=n>5</span>How we evaluated</a></li></ol></li><li><a href="results.html"><span class=n>3</span>Results &amp; limitations</a><ol class=sub><li><a href="results.html#results"><span class=n>6</span>Results</a></li><li><a href="results.html#failures"><span class=n>7</span>Where it fails</a></li><li><a href="results.html#leakage"><span class=n>8</span>Data leakage</a></li><li><a href="results.html#error-handling"><span class=n>9</span>Error handling</a></li><li><a href="results.html#limitations"><span class=n>10</span>Limitations</a></li></ol></li></ol></nav>
+<main><p class=eyebrow>Part 2 of 3 &middot; sections 3&ndash;5</p><h1>Data, models &amp; evaluation</h1><p class=sub>Where the data comes from, the leakage-safe cutoff, the models compared, and how they were tested.</p><nav class=toc aria-label='On this page'><b>On this page</b><ol><li><a href="#data"><span class=n>3.</span>Data</a></li><li><a href="#models"><span class=n>4.</span>Inputs, outputs &amp; models</a></li><li><a href="#evaluation"><span class=n>5.</span>How we evaluated</a></li></ol></nav><h2 id="data">3. Data</h2>
+<ul>
+<li><b>Transactions:</b> <code>transactions_v2.csv</code> from the
+<a href="https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge/data">Kaggle WSDM KKBox Churn Prediction Challenge</a>, also mirrored on
+<a href="https://data.mendeley.com/datasets/mv3f8bdrvy/1">Mendeley Data (doi:10.17632/mv3f8bdrvy.1, CC BY 4.0)</a>.
+1,431,009 payment and cancellation events for 1,197,050 users (plan length, price, amount paid, auto-renew, cancel flag, dates).
+Validation found 0 invalid and 0 duplicate rows.</li>
+<li><b>Labels:</b> <code>train_v2.csv</code> from the same competition: is_churn for 970,960 users whose subscriptions expired in <b>March 2017</b> (9.0% churn).</li>
+</ul>
+<div class=callout><b>The key data decision: a time cutoff.</b> 74.8% of the transactions in this file happen <i>in March 2017</i>.
+That is the same month whose renewals define the label. If we build features from them, the model is shown the answer.
+So every feature is computed <b>only from transactions on or before 2017-02-28</b>, which is what the retention team would actually know when it has to decide.
+This leaves <b>92,686 labelled users</b> with some payment history before the cutoff (churn rate 17.8%). That group is our population.</div>
+<p>Each user becomes one row of 19 features: details of the latest transaction (plan length, price, amount paid, discount, auto-renew, cancel, payment method),
+days until the membership expires, days since the last payment, tenure, number of transactions and cancellations, total and average spend, and so on (<code>churn/features.py</code>).</p>
+
+<h2 id="models">4. Inputs, outputs and models</h2>
+<p><b>Input:</b> a user's transaction history up to the decision date. <b>Output:</b> a churn probability between 0 and 1, plus a yes/no "send offer" decision.
+The decision uses a cut-off derived from the campaign economics: send the offer when P(churn) &times; success rate &times; value saved &gt; offer cost, which gives
+P &gt; 0.186.</p>
+<div class=tbl><table><tr><th>Approach</th><th>Why consider it</th><th>Trade-offs</th></tr>
+<tr><td>Rule baseline (non-AI)</td><td>What a CRM team would write: auto-renew off, or cancelled, or no payment in more than 31 days</td><td>Transparent and needs no training, but cannot rank users and misses churners who look normal</td></tr>
+<tr><td>Logistic regression</td><td>Simple, interpretable ML baseline; well-calibrated probabilities</td><td>Assumes effects add up in a straight line (after a log transform), so it cannot capture interactions like "auto-renew ON <i>but</i> last paid 3 weeks ago"</td></tr>
+<tr><td><b>Gradient-boosted trees</b> (sklearn <code>HistGradientBoostingClassifier</code>)</td><td>Usually the strongest method for tabular data; learns interactions and thresholds; handles the categorical payment method</td><td>Less transparent (we use permutation importance to explain it); more settings to tune</td></tr>
+</table></div>
+<p>We chose gradient boosting over a neural network because, on mid-sized tabular data, tree ensembles usually match or beat neural networks at a fraction of the tuning effort.
+Settings were tuned over a 12-point grid using <i>validation</i> log loss. The best was learning rate 0.05, 63 leaves, L2 penalty 0.0, and 170 trees chosen by early stopping.</p>
+
+<h2 id="evaluation">5. How we evaluated</h2>
+<ul>
+<li>Stratified split <b>60/20/20</b>: train 55,611 / validation 18,537 / test 18,538. All model choices (settings, threshold logic) used train and validation only. The <b>test set was scored once</b>, at the end.</li>
+<li><b>Accuracy is misleading here.</b> Only 17.8% of users churn, so "predict nobody churns" is already 82.2% accurate. We report:
+ <b>log loss</b> (the official competition metric; rewards honest probabilities), <b>ROC AUC</b> (ranking), <b>PR AUC</b> (ranking that focuses on the rare churners),
+ <b>Brier score</b> and a <b>calibration</b> plot, <b>precision/recall</b> at the decision threshold, <b>precision among the top 10%</b> of scores (who would get a limited offer budget), and expected campaign value.</li>
+<li>95% confidence intervals come from a paired bootstrap on the test set (500 resamples).</li>
+</ul>
+
+<div class=pager><a href="problem.html"><small>&larr; Previous</small>Problem &amp; why AI/ML</a><a class=next href="results.html"><small>Next &rarr;</small>Results &amp; limitations</a></div>
+<p class=sub style="margin-top:40px;font-size:.85rem">All numbers come from <code>results/metrics.json</code> (seed 42), generated by <code>scripts/run_pipeline.py</code>.</p>
+</main></div></body></html>
