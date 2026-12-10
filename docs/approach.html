@@ -37,7 +37,7 @@ aside.toc a{display:block;padding:4px 12px;margin-left:-1px;border-left:2px soli
 aside.toc a:hover{color:var(--fg)} aside.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
 aside.toc li.h3 a{padding-left:26px;font-size:.82rem}
 details.toc-inline{background:var(--card);border-radius:8px;padding:10px 16px;margin:20px 0 8px;font-size:.92rem}
-details.toc-inline summary{cursor:pointer;font-weight:600} details.toc-inline ol{margin:8px 0 0;padding-left:18px}
+details.toc-inline summary{cursor:pointer;font-weight:600} details.toc-inline ul{margin:8px 0 0;padding-left:18px}
 details.toc-inline li.h3{list-style:circle;margin-left:16px}
 @media (min-width:1000px){.wrap.has-toc{grid-template-columns:200px minmax(0,1fr) 190px;gap:32px} aside.toc{display:block} details.toc-inline{display:none}}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
@@ -56,8 +56,8 @@ ul.glance li{margin:6px 0}
 </style></head><body>
 <header class=top><div class=in><a class=brand href="index.html">Predicting Subscriber Churn</a>
 <a class=repo href="https://github.com/as-159/15.561-hw4">Code &amp; data on GitHub</a></div></header>
-<div class="wrap has-toc"><nav class=side aria-label="Site"><ol><li><a href="index.html"><span class=n>&#8962;</span>Overview</a></li><li><a href="problem.html"><span class=n>1</span>Problem &amp; why AI/ML</a></li><li><a href="approach.html" class=on><span class=n>2</span>Data, models &amp; evaluation</a></li><li><a href="results.html"><span class=n>3</span>Results &amp; limitations</a></li></ol></nav>
-<main><p class=eyebrow>Part 2 of 3 &middot; sections 3&ndash;5</p><h1>Data, models &amp; evaluation</h1><p class=sub>Where the data comes from, the leakage-safe cutoff, the models compared, and how they were tested.</p><details class=toc-inline><summary>On this page</summary><ol><li><a href="#data">3. Data</a></li><li><a href="#models">4. Inputs, outputs &amp; models</a></li><li><a href="#evaluation">5. How we evaluated</a></li></ol></details><h2 id="data">3. Data</h2>
+<div class="wrap has-toc"><nav class=side aria-label="Site"><ol><li><a href="index.html">Overview</a></li><li><a href="problem.html">Problem &amp; why AI/ML</a></li><li><a href="approach.html" class=on>Data, models &amp; evaluation</a></li><li><a href="results.html">Results &amp; limitations</a></li></ol></nav>
+<main><h1>Data, models &amp; evaluation</h1><p class=sub>Where the data comes from, the leakage-safe cutoff, the models compared, and how they were tested.</p><details class=toc-inline><summary>On this page</summary><ul><li><a href="#data">Data</a></li><li><a href="#models">Inputs, outputs &amp; models</a></li><li><a href="#evaluation">How we evaluated</a></li></ul></details><h2 id="data">Data</h2>
 <ul>
 <li><b>Transactions:</b> <code>transactions_v2.csv</code> from the
 <a href="https://www.kaggle.com/competitions/kkbox-churn-prediction-challenge/data">Kaggle WSDM KKBox Churn Prediction Challenge</a>, also mirrored on
@@ -73,7 +73,7 @@ This leaves <b>92,686 labelled users</b> with some payment history before the cu
 <p>Each user becomes one row of 19 features: details of the latest transaction (plan length, price, amount paid, discount, auto-renew, cancel, payment method),
 days until the membership expires, days since the last payment, tenure, number of transactions and cancellations, total and average spend, and so on (<code>churn/features.py</code>).</p>
 
-<h2 id="models">4. Inputs, outputs and models</h2>
+<h2 id="models">Inputs, outputs and models</h2>
 <p><b>Input:</b> a user's transaction history up to the decision date. <b>Output:</b> a churn probability between 0 and 1, plus a yes/no "send offer" decision.
 The decision uses a cut-off derived from the campaign economics: send the offer when P(churn) &times; success rate &times; value saved &gt; offer cost, which gives
 P &gt; 0.186.</p>
@@ -85,7 +85,7 @@ P &gt; 0.186.</p>
 <p>We chose gradient boosting over a neural network because, on mid-sized tabular data, tree ensembles usually match or beat neural networks at a fraction of the tuning effort.
 Settings were tuned over a 12-point grid using <i>validation</i> log loss. The best was learning rate 0.05, 63 leaves, L2 penalty 0.0, and 170 trees chosen by early stopping.</p>
 
-<h2 id="evaluation">5. How we evaluated</h2>
+<h2 id="evaluation">How we evaluated</h2>
 <ul>
 <li>Stratified split <b>60/20/20</b>: train 55,611 / validation 18,537 / test 18,538. All model choices (settings, threshold logic) used train and validation only. The <b>test set was scored once</b>, at the end.</li>
 <li><b>Accuracy is misleading here.</b> Only 17.8% of users churn, so "predict nobody churns" is already 82.2% accurate. We report:
@@ -96,7 +96,7 @@ Settings were tuned over a 12-point grid using <i>validation</i> log loss. The b
 
 <div class=pager><a href="problem.html"><small>&larr; Previous</small>Problem &amp; why AI/ML</a><a class=next href="results.html"><small>Next &rarr;</small>Results &amp; limitations</a></div>
 <p class=sub style="margin-top:40px;font-size:.85rem">All numbers come from <code>results/metrics.json</code> (seed 42), generated by <code>scripts/run_pipeline.py</code>.</p>
-</main><aside class=toc aria-label="On this page"><b>On this page</b><ol><li><a href="#data">3. Data</a></li><li><a href="#models">4. Inputs, outputs &amp; models</a></li><li><a href="#evaluation">5. How we evaluated</a></li></ol></aside></div>
+</main><aside class=toc aria-label="On this page"><b>On this page</b><ol><li><a href="#data">Data</a></li><li><a href="#models">Inputs, outputs &amp; models</a></li><li><a href="#evaluation">How we evaluated</a></li></ol></aside></div>
 <script>
 (function(){
   var links=[].slice.call(document.querySelectorAll('aside.toc a'));

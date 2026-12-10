@@ -37,7 +37,7 @@ aside.toc a{display:block;padding:4px 12px;margin-left:-1px;border-left:2px soli
 aside.toc a:hover{color:var(--fg)} aside.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
 aside.toc li.h3 a{padding-left:26px;font-size:.82rem}
 details.toc-inline{background:var(--card);border-radius:8px;padding:10px 16px;margin:20px 0 8px;font-size:.92rem}
-details.toc-inline summary{cursor:pointer;font-weight:600} details.toc-inline ol{margin:8px 0 0;padding-left:18px}
+details.toc-inline summary{cursor:pointer;font-weight:600} details.toc-inline ul{margin:8px 0 0;padding-left:18px}
 details.toc-inline li.h3{list-style:circle;margin-left:16px}
 @media (min-width:1000px){.wrap.has-toc{grid-template-columns:200px minmax(0,1fr) 190px;gap:32px} aside.toc{display:block} details.toc-inline{display:none}}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
@@ -56,8 +56,8 @@ ul.glance li{margin:6px 0}
 </style></head><body>
 <header class=top><div class=in><a class=brand href="index.html">Predicting Subscriber Churn</a>
 <a class=repo href="https://github.com/as-159/15.561-hw4">Code &amp; data on GitHub</a></div></header>
-<div class="wrap has-toc"><nav class=side aria-label="Site"><ol><li><a href="index.html"><span class=n>&#8962;</span>Overview</a></li><li><a href="problem.html"><span class=n>1</span>Problem &amp; why AI/ML</a></li><li><a href="approach.html"><span class=n>2</span>Data, models &amp; evaluation</a></li><li><a href="results.html" class=on><span class=n>3</span>Results &amp; limitations</a></li></ol></nav>
-<main><p class=eyebrow>Part 3 of 3 &middot; sections 6&ndash;10</p><h1>Results &amp; limitations</h1><p class=sub>Performance on unseen users, where it fails, the leakage trap, error handling, and limitations.</p><details class=toc-inline><summary>On this page</summary><ol><li><a href="#results">6. Results</a></li><li class=h3><a href="#results-business-value-illustrative">Business value (illustrative)</a></li><li class=h3><a href="#results-what-the-model-relies-on">What the model relies on</a></li><li><a href="#failures">7. Where it fails</a></li><li><a href="#leakage">8. Data leakage</a></li><li><a href="#error-handling">9. Error handling</a></li><li><a href="#limitations">10. Limitations</a></li></ol></details><h2 id="results">6. Results</h2>
+<div class="wrap has-toc"><nav class=side aria-label="Site"><ol><li><a href="index.html">Overview</a></li><li><a href="problem.html">Problem &amp; why AI/ML</a></li><li><a href="approach.html">Data, models &amp; evaluation</a></li><li><a href="results.html" class=on>Results &amp; limitations</a></li></ol></nav>
+<main><h1>Results &amp; limitations</h1><p class=sub>Performance on unseen users, where it fails, the leakage trap, error handling, and limitations.</p><details class=toc-inline><summary>On this page</summary><ul><li><a href="#results">Results</a></li><li class=h3><a href="#results-business-value-illustrative">Business value (illustrative)</a></li><li class=h3><a href="#results-what-the-model-relies-on">What the model relies on</a></li><li><a href="#failures">Where it fails</a></li><li><a href="#leakage">Data leakage</a></li><li><a href="#error-handling">Error handling</a></li><li><a href="#limitations">Limitations</a></li></ul></details><h2 id="results">Results</h2>
 <div class=tbl><table><tr><th>Model (test set)</th><th>Log loss &darr;</th><th>ROC AUC &uarr; <span class=ci>95% CI</span></th><th>PR AUC &uarr; <span class=ci>95% CI</span></th><th>Brier &darr;</th><th>Precision</th><th>Recall</th><th>Precision, top 10%</th></tr>
 <tr><td>Rule baseline (non-AI)</td><td>0.409</td><td>0.674 <span class=ci>[0.664, 0.682]</span></td><td>0.336 <span class=ci>[0.320, 0.349]</span></td><td>0.124</td><td>55.2%</td><td>42.1%</td><td>54.7%</td></tr><tr><td>Logistic regression</td><td>0.201</td><td>0.928 <span class=ci>[0.921, 0.934]</span></td><td>0.858 <span class=ci>[0.848, 0.868]</span></td><td>0.055</td><td>65.1%</td><td>88.0%</td><td>94.5%</td></tr><tr><td>Gradient boosting (chosen)</td><td>0.154</td><td>0.940 <span class=ci>[0.935, 0.946]</span></td><td>0.905 <span class=ci>[0.896, 0.912]</span></td><td>0.039</td><td>75.4%</td><td>87.6%</td><td>99.6%</td></tr><tr class=muted><td>Predict the average churn rate for everyone</td><td>0.469</td><td>0.500</td><td>0.178</td><td>-</td><td>-</td><td>0%</td><td>-</td></tr></table></div>
 <p>Gradient boosting beats the rule by <b>0.267</b> ROC AUC (95% CI 0.257 to 0.277).
@@ -79,7 +79,7 @@ Sending the offer to everyone <i>loses</i> NT$41,304.</p>
 In plain terms, <b>timing</b> dominates: when the membership expires, how long ago the user last paid, and how long they have been a customer. Most loyal auto-renewers were billed in the last week of February. Users whose last payment was several weeks earlier are much more likely to leave.</p>
 <img src="figures/importance.png" alt="Permutation importance of the top features">
 
-<h2 id="failures">7. Where it still fails</h2>
+<h2 id="failures">Where it still fails</h2>
 <img src="figures/segments.png" alt="ROC AUC by segment for each approach">
 <div class=tbl><table><tr><th>Segment (test)</th><th>n</th><th>Churn rate</th><th>Rule AUC</th><th>LogReg AUC</th><th>GBM AUC</th></tr><tr><td>Auto-renew ON</td><td>17,501</td><td>13.8%</td><td>0.572</td><td>0.908</td><td>0.922</td></tr><tr><td>Auto-renew OFF</td><td>1,037</td><td>85.3%</td><td>0.500</td><td>0.796</td><td>0.841</td></tr><tr><td>Last payment in Feb 2017</td><td>16,744</td><td>15.0%</td><td>0.617</td><td>0.923</td><td>0.932</td></tr><tr><td>Last payment before Feb 2017</td><td>1,794</td><td>44.3%</td><td>0.494</td><td>0.726</td><td>0.855</td></tr><tr><td>Tenure in data <= 30 days</td><td>16,133</td><td>12.0%</td><td>0.643</td><td>0.903</td><td>0.912</td></tr><tr><td>Tenure in data > 30 days</td><td>2,405</td><td>56.5%</td><td>0.323</td><td>0.829</td><td>0.916</td></tr></table></div>
 <ul>
@@ -89,14 +89,14 @@ Nothing in the payment log tells them apart from people who stay. This is likely
 <li><b>False alarms:</b> 945 users were flagged but stayed. At these costs a false alarm costs far less than a missed churner, which is why the threshold is low.</li>
 </ul>
 
-<h2 id="leakage">8. A cautionary result: data leakage</h2>
+<h2 id="leakage">A cautionary result: data leakage</h2>
 <img src="figures/leakage.png" alt="Test AUC of the rule, honest model, and leaky model">
 <p>If we compute the same features through 2017-03-31, the same model on the same users scores ROC AUC <b>0.999</b> and log loss 0.029. It looks almost perfect.
 That is not skill. A March renewal row <i>is</i> the outcome, so features like "days since last payment" simply read off whether the user renewed.
 Many public notebooks for this competition build features from <code>transactions_v2</code> for <code>train_v2</code> users and report scores like these.
 The honest number is 0.940.</p>
 
-<h2 id="error-handling">9. Error handling</h2>
+<h2 id="error-handling">Error handling</h2>
 <ul>
 <li><code>churn/data.py</code> checks that the required columns exist, the file is not empty, dates parse as YYYYMMDD, amounts are not negative, flags are 0/1, IDs are present and labels are unique and binary.
 By default bad rows are dropped and counted (in this data: 0); strict mode raises an error instead.</li>
@@ -105,7 +105,7 @@ By default bad rows are dropped and counted (in this data: 0); strict mode raise
 <li>11 unit tests (<code>tests/test_pipeline.py</code>) cover all of the above.</li>
 </ul>
 
-<h2 id="limitations">10. Limitations</h2>
+<h2 id="limitations">Limitations</h2>
 <ul>
 <li><b>Prediction, not persuasion.</b> The model finds who is <i>likely to leave</i>, not who an offer would <i>change</i>. Some high-risk users will leave anyway, and some offers go to people who would have stayed.
 Measuring that needs a randomized experiment (an uplift model). The campaign numbers above are illustrative, under assumed costs and success rates.</li>
@@ -119,7 +119,7 @@ So the shared labels and this transaction file do not line up perfectly, and som
 
 <div class=pager><a href="approach.html"><small>&larr; Previous</small>Data, models &amp; evaluation</a></div>
 <p class=sub style="margin-top:40px;font-size:.85rem">All numbers come from <code>results/metrics.json</code> (seed 42), generated by <code>scripts/run_pipeline.py</code>.</p>
-</main><aside class=toc aria-label="On this page"><b>On this page</b><ol><li><a href="#results">6. Results</a></li><li class=h3><a href="#results-business-value-illustrative">Business value (illustrative)</a></li><li class=h3><a href="#results-what-the-model-relies-on">What the model relies on</a></li><li><a href="#failures">7. Where it fails</a></li><li><a href="#leakage">8. Data leakage</a></li><li><a href="#error-handling">9. Error handling</a></li><li><a href="#limitations">10. Limitations</a></li></ol></aside></div>
+</main><aside class=toc aria-label="On this page"><b>On this page</b><ol><li><a href="#results">Results</a></li><li class=h3><a href="#results-business-value-illustrative">Business value (illustrative)</a></li><li class=h3><a href="#results-what-the-model-relies-on">What the model relies on</a></li><li><a href="#failures">Where it fails</a></li><li><a href="#leakage">Data leakage</a></li><li><a href="#error-handling">Error handling</a></li><li><a href="#limitations">Limitations</a></li></ol></aside></div>
 <script>
 (function(){
   var links=[].slice.call(document.querySelectorAll('aside.toc a'));
