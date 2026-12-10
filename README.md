@@ -2,7 +2,7 @@
 
 Predict which KKBox music-streaming subscribers will **churn**, meaning they do not renew within 30 days after their subscription expires. The scores are used to decide who gets a retention offer. Gradient-boosted trees are compared with logistic regression and with a hand-written (non-AI) CRM rule, all on a held-out test set.
 
-**Webpage:** [`docs/index.html`](docs/index.html), published with GitHub Pages at <https://as-159.github.io/15.561-hw4/>.
+**Webpage:** <https://as-159.github.io/15.561-hw4/>, served by GitHub Pages from `docs/`. It has a home overview plus one page for each of the 10 sections (problem, why ML, data, models, evaluation, results, failures, leakage, error handling, limitations).
 
 | Test set (n = 18,538) | Log loss ↓ | ROC AUC ↑ | PR AUC ↑ |
 |---|---|---|---|
@@ -21,12 +21,12 @@ churn/                 Python package
   evaluate.py          metrics, bootstrap CIs, retention-campaign value
 scripts/
   run_pipeline.py      end-to-end run -> results/ and docs/figures/
-  build_site.py        builds docs/index.html from results/metrics.json
+  build_site.py        builds the website (docs/*.html) from results/metrics.json
   predict.py           scores a new transactions file with the saved model
 tests/test_pipeline.py unit tests (validation, leakage guard, features, metrics)
 data/                  input data, gzipped (see "Data")
 results/               metrics.json, test_predictions.csv, model.joblib
-docs/                  webpage (index.html) + figures/
+docs/                  website: index.html (overview) + one page per section + figures/
 WSDMChurnLabeller.scala  official churn-label definition from the competition (reference only)
 ```
 
@@ -87,7 +87,7 @@ python scripts/run_pipeline.py
 python scripts/build_site.py
 ```
 
-Open `docs/index.html` in a browser. Every number on the page is read from `results/metrics.json`.
+Open `docs/index.html` in a browser and use the side menu to move between sections. Every number on the site is read from `results/metrics.json`.
 
 Everything is seeded (`SEED = 42`), so a rerun gives the same split, model and metrics. Last digits may differ slightly across scikit-learn versions. `python scripts/run_pipeline.py --quick` runs a smaller tuning grid and bootstrap as a smoke test (about 45 seconds).
 
@@ -134,7 +134,7 @@ The model was trained on users whose subscriptions were about to expire. Scores 
 
 ## Limitations
 
-See section 10 of the webpage:
+See the [Limitations](https://as-159.github.io/15.561-hw4/limitations.html) page:
 
 - The model predicts who is likely to leave, not who an offer would change. That needs an uplift model or an A/B test.
 - Only part of each user's transaction history is available.

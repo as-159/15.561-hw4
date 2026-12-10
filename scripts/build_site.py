@@ -1,9 +1,10 @@
-"""Build docs/index.html (the project webpage) from results/metrics.json.
+"""Build the project website (docs/*.html) from results/metrics.json.
 
 Every number on the page is filled in from metrics.json, so the page always
 matches the latest pipeline run. Usage:  python scripts/build_site.py
 """
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,13 +101,13 @@ code{{font-size:.88em}} a{{color:var(--accent)}}
 (the official WSDM definition, implemented in <code>WSDMChurnLabeller.scala</code>). The business decision is simple:
 <b>who should get a retention offer before their subscription runs out?</b> Offers cost money, so sending one to everyone loses money, and sending none means losing subscribers we could have kept.</p>
 <p>In the terms used in class, this is an <b>"umbrella" prediction problem</b>, not a "rain dance". The retention team needs to know <i>who is likely to leave</i> (Y) in order to target offers.
-The prediction itself does not change who leaves. (Whether an offer actually <i>causes</i> someone to stay is a separate, causal question. See Limitations.)</p>
+The prediction itself does not change who leaves. (Whether an offer actually <i>causes</i> someone to stay is a separate, causal question. See <a href="limitations.html">Limitations</a>.)</p>
 
 <h2>2. Why AI/ML, and what the non-AI alternative is</h2>
 <p>A retention team <i>can</i> do this without ML. A typical CRM rule flags anyone who turned auto-renew off, cancelled, or has not paid in more than one billing cycle (31 days).
 That rule is transparent and cheap. But churn depends on combinations of payment history, plan, timing, price and tenure that nobody can write down by hand.
 This is the "we can't always write down the relationship" kind of hard problem. We have about 93k labelled examples, so a model can <b>learn</b> the rule from data.
-ML adds value only if it beats the hand-written rule on data it has never seen. Section 6 tests exactly that.</p>
+ML adds value only if it beats the hand-written rule on data it has never seen. <a href="results.html">Results</a> tests exactly that.</p>
 
 <h2>3. Data</h2>
 <ul>
@@ -211,8 +212,130 @@ So the shared labels and this transaction file do not line up perfectly, and som
 """
 
 
+PAGES = [  # (file name, short nav label, one-line teaser for the home page)
+    ("problem.html", "The problem", "Who should get a retention offer before their subscription runs out?"),
+    ("why-ml.html", "Why AI/ML", "What a hand-written rule can do, and why learning from data could do better."),
+    ("data.html", "Data", "Where the data comes from, and the time cutoff that keeps the evaluation honest."),
+    ("models.html", "Inputs, outputs &amp; models", "What goes in and comes out, and why gradient boosting over the alternatives."),
+    ("evaluation.html", "How we evaluated", "Held-out test set, and why accuracy is the wrong measure here."),
+    ("results.html", "Results", "Model vs rule on unseen users, calibration, campaign value, key signals."),
+    ("failures.html", "Where it fails", "Segments where ranking is weaker, and the churners it misses."),
+    ("leakage.html", "Data leakage", "How using March data produces a fake 0.999 AUC."),
+    ("error-handling.html", "Error handling", "How the code deals with bad or unexpected input."),
+    ("limitations.html", "Limitations", "What these results do and do not show."),
+]
+
+EXTRA_CSS = """
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1160px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+header.top .in{max-width:1160px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+header.top a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+header.top a.repo{margin-left:auto;font-size:.9rem}
+nav.side{position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.92rem;min-width:0}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side li a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--muted);text-decoration:none}
+nav.side li a:hover{background:var(--card);color:var(--fg)}
+nav.side li a.on{background:var(--card);color:var(--fg);font-weight:600}
+nav.side .n{color:var(--muted);min-width:1.4em;font-variant-numeric:tabular-nums}
+main{max-width:820px;margin:0;padding:32px 0 64px}
+main h2:first-child{border-top:none;margin-top:0;padding-top:0}
+.eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
+.pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;max-width:48%}
+.pager a small{display:block;color:var(--muted)} .pager .next{margin-left:auto;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0 32px}
+.cards a{display:block;background:var(--card);border-radius:8px;padding:14px 16px;text-decoration:none;color:var(--fg);border:1px solid transparent}
+.cards a:hover{border-color:var(--accent)} .cards b{display:block;margin-bottom:4px} .cards span{color:var(--muted);font-size:.88rem}
+.cards .n{color:var(--accent);font-weight:700;margin-right:6px}
+ul.glance li{margin:6px 0}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}
+ nav.side{position:static;padding:12px 0 0;border-bottom:1px solid var(--line)}
+ nav.side ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:10px}
+ nav.side li a{white-space:nowrap}}
+"""
+
+
+def split_sections(html):
+    """Cut the single-page HTML into its CSS, header block and numbered sections.
+
+    :param html: output of build()
+    :return: tuple (css, intro_html, list of section HTML strings, reproduce_html)
+    """
+    css = re.search(r"<style>(.*?)</style>", html, re.S).group(1)
+    body = re.search(r"<main>(.*?)</main>", html, re.S).group(1)
+    parts = re.split(r"(?=<h2>)", body)
+    intro, sections = parts[0], parts[1:]
+    reproduce = sections.pop() if sections[-1].startswith("<h2>Reproduce") else ""
+    if len(sections) != len(PAGES):
+        raise ValueError(f"expected {len(PAGES)} numbered sections, found {len(sections)}")
+    return css, intro, sections, reproduce
+
+
+def page(css, title, nav_active, content, M):
+    """Wrap content in the shared site layout (top bar, side navigation).
+
+    :param css: base stylesheet text
+    :param title: browser-tab title
+    :param nav_active: file name of the current page, or "" for home
+    :param content: inner HTML of <main>
+    :param M: metrics dict (for the seed in the footer)
+    :return: complete HTML document
+    """
+    items = "".join(
+        f'<li><a href="{f}"{" class=on" if f == nav_active else ""}><span class=n>{i}</span>{label}</a></li>'
+        for i, (f, label, _) in enumerate(PAGES, 1))
+    home_on = " class=on" if nav_active == "" else ""
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><style>{css}{EXTRA_CSS}</style></head><body>
+<header class=top><div class=in><a class=brand href="index.html">Predicting Subscriber Churn</a>
+<a class=repo href="https://github.com/as-159/15.561-hw4">Code &amp; data on GitHub</a></div></header>
+<div class=wrap><nav class=side aria-label="Sections"><ol><li><a href="index.html"{home_on}><span class=n>&#8962;</span>Overview</a></li>{items}</ol></nav>
+<main>{content}
+<p class=sub style="margin-top:40px;font-size:.85rem">All numbers come from <code>results/metrics.json</code> (seed {M['seed']}), generated by <code>scripts/run_pipeline.py</code>.</p>
+</main></div></body></html>
+"""
+
+
+def build_site(M):
+    """Render the home page and one page per numbered section.
+
+    :param M: metrics dict loaded from results/metrics.json
+    :return: dict file name -> HTML
+    """
+    css, intro, sections, reproduce = split_sections(build(M))
+    T, D, B, L = M["test"], M["data_profile"], M["bootstrap"], M["leakage_demo"]["test"]
+    out = {}
+    for i, ((fname, label, _), sec) in enumerate(zip(PAGES, sections)):
+        sec = re.sub(r"<h2>\d+\.\s*", "<h2>", sec, count=1)
+        prev_ = ("index.html", "Overview") if i == 0 else (PAGES[i - 1][0], PAGES[i - 1][1])
+        nxt = PAGES[i + 1] if i + 1 < len(PAGES) else None
+        pager = (f'<div class=pager><a href="{prev_[0]}"><small>&larr; Previous</small>{prev_[1]}</a>'
+                 + (f'<a class=next href="{nxt[0]}"><small>Next &rarr;</small>{nxt[1]}</a>' if nxt else "")
+                 + "</div>")
+        content = f"<p class=eyebrow>Section {i + 1} of {len(PAGES)}</p>{sec}{pager}"
+        out[fname] = page(css, f"{re.sub('&amp;', '&', label)} · Churn", fname, content, M)
+
+    cards = "".join(f'<a href="{f}"><b><span class=n>{i}</span>{label}</b><span>{teaser}</span></a>'
+                    for i, (f, label, teaser) in enumerate(PAGES, 1))
+    glance = f"""<h2>At a glance</h2><ul class=glance>
+<li><b>Question:</b> which KKBox subscribers whose plan expires in March 2017 will not renew within 30 days, so the retention team knows whom to target?</li>
+<li><b>Data:</b> {D['model_population']:,} labelled subscribers, with features built only from payments up to <b>Feb 28, 2017</b>. That's the day before the month the labels are based on (<a href="data.html">why</a>).</li>
+<li><b>Approach:</b> gradient-boosted trees, compared with logistic regression and a hand-written CRM rule (<a href="models.html">details</a>).</li>
+<li><b>Result:</b> on held-out users, ROC AUC <b>{f3(T['gbm']['roc_auc'])}</b> vs <b>{f3(T['rule']['roc_auc'])}</b> for the rule
+(gain {f3(B['roc_auc']['diff_gbm_minus_rule']['mean'])}, 95% CI {f3(B['roc_auc']['diff_gbm_minus_rule']['lo'])} to {f3(B['roc_auc']['diff_gbm_minus_rule']['hi'])}) (<a href="results.html">results</a>).</li>
+<li><b>Main caveat:</b> using March data would inflate AUC to {f3(L['roc_auc'])}. That result is leakage, not skill (<a href="leakage.html">see how</a>). The model predicts <i>who</i> is likely to leave, not whether an offer would <i>change</i> their mind (<a href="limitations.html">limitations</a>).</li>
+</ul>"""
+    reproduce = reproduce.replace("on this page", "on this site")
+    home = f"{intro}{glance}<h2>Sections</h2><div class=cards>{cards}</div>{reproduce}"
+    out["index.html"] = page(css, "Predicting Subscriber Churn", "", home, M)
+    return out
+
+
 if __name__ == "__main__":
     M = json.loads((ROOT / "results" / "metrics.json").read_text())
-    (ROOT / "docs" / "index.html").write_text(build(M))
-    (ROOT / "docs" / ".nojekyll").write_text("")
-    print(f"wrote {ROOT / 'docs' / 'index.html'}")
+    docs = ROOT / "docs"
+    for fname, html in build_site(M).items():
+        (docs / fname).write_text(html)
+    (docs / ".nojekyll").write_text("")
+    print(f"wrote {len(PAGES) + 1} pages to {docs}")
