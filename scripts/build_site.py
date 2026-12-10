@@ -232,9 +232,10 @@ SECTION_PAGE = {SECTIONS[i][0]: f for f, _, _, idx in GROUPS for i in idx}
 OLD_LINKS = {f'href="{a}.html"': f'href="{SECTION_PAGE[a]}#{a}"' for a, _ in SECTIONS}
 
 EXTRA_CSS = """
-.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:0 16px}
+.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1180px;margin:0 auto;padding:0 16px}
+.wrap.has-toc{max-width:1340px}
 header.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
-header.top .in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+header.top .in{max-width:1340px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
 header.top a.brand{font-weight:700;color:var(--fg);text-decoration:none}
 header.top a.repo{margin-left:auto;font-size:.9rem}
 nav.side{position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.92rem;min-width:0;max-height:calc(100vh - 64px);overflow-y:auto}
@@ -243,14 +244,19 @@ nav.side a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--
 nav.side a:hover{background:var(--card);color:var(--fg)}
 nav.side a.on{background:var(--card);color:var(--fg);font-weight:600}
 nav.side .n{color:var(--muted);min-width:1.4em;font-variant-numeric:tabular-nums}
-nav.side ol.sub{margin:2px 0 10px 18px;border-left:1px solid var(--line);padding-left:6px;font-size:.86rem}
-nav.side ol.sub a{padding:3px 8px}
 main{max-width:820px;margin:0;padding:32px 0 64px}
-main h2{scroll-margin-top:72px}
+main h2,main h3{scroll-margin-top:72px}
 .eyebrow{color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
-.toc{background:var(--card);border-radius:8px;padding:12px 16px;margin:20px 0 8px;font-size:.92rem}
-.toc b{display:block;margin-bottom:4px} .toc ol{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px}
-.toc .n{color:var(--muted);margin-right:4px}
+aside.toc{display:none;position:sticky;top:64px;align-self:start;padding:32px 0;font-size:.86rem;max-height:calc(100vh - 64px);overflow-y:auto}
+aside.toc b{display:block;color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px 12px}
+aside.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+aside.toc a{display:block;padding:4px 12px;margin-left:-1px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;line-height:1.35}
+aside.toc a:hover{color:var(--fg)} aside.toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+aside.toc li.h3 a{padding-left:26px;font-size:.82rem}
+details.toc-inline{background:var(--card);border-radius:8px;padding:10px 16px;margin:20px 0 8px;font-size:.92rem}
+details.toc-inline summary{cursor:pointer;font-weight:600} details.toc-inline ol{margin:8px 0 0;padding-left:18px}
+details.toc-inline li.h3{list-style:circle;margin-left:16px}
+@media (min-width:1000px){.wrap.has-toc{grid-template-columns:200px minmax(0,1fr) 190px;gap:32px} aside.toc{display:block} details.toc-inline{display:none}}
 .pager{display:flex;justify-content:space-between;gap:12px;margin-top:56px;border-top:1px solid var(--line);padding-top:20px}
 .pager a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;text-decoration:none;max-width:48%}
 .pager a small{display:block;color:var(--muted)} .pager .next{margin-left:auto;text-align:right}
@@ -263,8 +269,41 @@ ul.glance li{margin:6px 0}
 @media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}
  nav.side{position:static;padding:12px 0 0;border-bottom:1px solid var(--line);max-height:none}
  nav.side > ol{display:flex;overflow-x:auto;gap:4px;padding-bottom:10px}
- nav.side ol.sub{display:none} nav.side a{white-space:nowrap}}
+ nav.side a{white-space:nowrap}}
 """
+
+
+# Highlights the "On this page" entry for the section currently on screen.
+SCROLL_SPY = """<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('aside.toc a'));
+  var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  function update(){
+    var cur=0;
+    for(var i=0;i<heads.length;i++){ if(heads[i] && heads[i].getBoundingClientRect().top<120) cur=i; }
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur);});
+  }
+  addEventListener('scroll',update,{passive:true}); addEventListener('resize',update); update();
+})();
+</script>"""
+
+
+def add_h3_ids(section, prefix):
+    """Give each <h3> in a section an id so it can be linked from the contents list.
+
+    :param section: HTML of one numbered section
+    :param prefix: the section's anchor id, used to keep h3 ids unique
+    :return: tuple (updated HTML, list of (h3 id, h3 text))
+    """
+    subs = []
+
+    def tag(m):
+        text = m.group(1)
+        anchor = f"{prefix}-" + re.sub(r"[^a-z0-9]+", "-", re.sub(r"<[^>]+>", "", text).lower()).strip("-")
+        subs.append((anchor, re.sub(r"<[^>]+>", "", text)))
+        return f'<h3 id="{anchor}">{text}</h3>'
+
+    return re.sub(r"<h3>(.*?)</h3>", tag, section), subs
 
 
 def split_sections(html):
@@ -286,7 +325,7 @@ def split_sections(html):
     return css, intro, sections, reproduce
 
 
-def page(css, title, active, content, M):
+def page(css, title, active, content, M, toc=""):
     """Wrap content in the shared site layout (top bar, side navigation).
 
     :param css: base stylesheet text
@@ -294,24 +333,24 @@ def page(css, title, active, content, M):
     :param active: file name of the current page ("index.html" for home)
     :param content: inner HTML of <main>
     :param M: metrics dict (for the seed in the footer)
+    :param toc: HTML of the floating "On this page" list, or "" for none
     :return: complete HTML document
     """
     items = ""
     for g, (f, label, _, idx) in enumerate(GROUPS, 1):
-        sub = "".join(f'<li><a href="{f}#{SECTIONS[i][0]}"><span class=n>{i + 1}</span>{SECTIONS[i][1]}</a></li>'
-                      for i in idx)
         on = " class=on" if f == active else ""
-        items += f'<li><a href="{f}"{on}><span class=n>{g}</span>{label}</a><ol class=sub>{sub}</ol></li>'
+        items += f'<li><a href="{f}"{on}><span class=n>{g}</span>{label}</a></li>'
     home_on = " class=on" if active == "index.html" else ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{css}{EXTRA_CSS}</style></head><body>
 <header class=top><div class=in><a class=brand href="index.html">Predicting Subscriber Churn</a>
 <a class=repo href="https://github.com/as-159/15.561-hw4">Code &amp; data on GitHub</a></div></header>
-<div class=wrap><nav class=side aria-label="Site"><ol><li><a href="index.html"{home_on}><span class=n>&#8962;</span>Overview</a></li>{items}</ol></nav>
+<div class="wrap{' has-toc' if toc else ''}"><nav class=side aria-label="Site"><ol><li><a href="index.html"{home_on}><span class=n>&#8962;</span>Overview</a></li>{items}</ol></nav>
 <main>{content}
 <p class=sub style="margin-top:40px;font-size:.85rem">All numbers come from <code>results/metrics.json</code> (seed {M['seed']}), generated by <code>scripts/run_pipeline.py</code>.</p>
-</main></div></body></html>
+</main>{f'<aside class=toc aria-label="On this page"><b>On this page</b><ol>{toc}</ol></aside>' if toc else ''}</div>
+{SCROLL_SPY if toc else ''}</body></html>
 """
 
 
@@ -325,7 +364,11 @@ def build_site(M):
     T, D, B, L = M["test"], M["data_profile"], M["bootstrap"], M["leakage_demo"]["test"]
     out = {}
     for g, (fname, label, teaser, idx) in enumerate(GROUPS):
-        toc = "".join(f'<li><a href="#{SECTIONS[i][0]}"><span class=n>{i + 1}.</span>{SECTIONS[i][1]}</a></li>' for i in idx)
+        toc = ""
+        for i in idx:
+            sections[i], subs = add_h3_ids(sections[i], SECTIONS[i][0])
+            toc += f'<li><a href="#{SECTIONS[i][0]}">{i + 1}. {SECTIONS[i][1]}</a></li>'
+            toc += "".join(f'<li class=h3><a href="#{a}">{t}</a></li>' for a, t in subs)
         prev_ = ("index.html", "Overview") if g == 0 else GROUPS[g - 1][:2]
         nxt = GROUPS[g + 1] if g + 1 < len(GROUPS) else None
         pager = (f'<div class=pager><a href="{prev_[0]}"><small>&larr; Previous</small>{prev_[1]}</a>'
@@ -333,9 +376,9 @@ def build_site(M):
                  + "</div>")
         content = (f"<p class=eyebrow>Part {g + 1} of {len(GROUPS)} &middot; sections {idx[0] + 1}&ndash;{idx[-1] + 1}</p>"
                    f"<h1>{label}</h1><p class=sub>{teaser}</p>"
-                   f"<nav class=toc aria-label='On this page'><b>On this page</b><ol>{toc}</ol></nav>"
+                   f"<details class=toc-inline><summary>On this page</summary><ol>{toc}</ol></details>"
                    + "".join(sections[i] for i in idx) + pager)
-        out[fname] = page(css, f"{label.replace('&amp;', '&')} · Churn", fname, content, M)
+        out[fname] = page(css, f"{label.replace('&amp;', '&')} · Churn", fname, content, M, toc=toc)
 
     cards = ""
     for g, (f, label, teaser, idx) in enumerate(GROUPS, 1):
